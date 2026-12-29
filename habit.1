@@ -25,6 +25,7 @@ command is not run.
 .PP
 A command with no reminders runs right away, and so does every command if the
 configuration file does not exist.
+If the file exists but cannot be read, no command is run.
 .PP
 Reminders and errors are printed to standard error.
 .SH OPTIONS
@@ -63,7 +64,8 @@ is used instead.
 .SH EXIT STATUS
 The exit status of
 .IR command ,
-or 1 if no command was given, the answer was not
+or 1 if no command was given, the configuration file could not be read, the
+answer was not
 .B y
 or there was no terminal to ask on.
 .SH EXAMPLES
