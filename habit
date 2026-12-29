@@ -1,23 +1,58 @@
 #!/usr/bin/env bash
 
-cmd="$@"
-settings_file="$HOME/.config/habits.csv"
+habit_file="${XDG_CONFIG_HOME:-$HOME/.config}/habits.csv"
+habit_msg=""
+habit_response=""
 
-if [ -z "$cmd" ]; then
-    echo "Usage: $0 [<command> ...]"
+if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    cat << EOF
+Usage: ${0##*/} [-h | --help] [--] <command> [<args> ...]
+
+Show the reminders for a command and ask for confirmation before running it.
+
+Reminders are read from $habit_file:
+
+COMMAND,MESSAGE
+git,Make sure you are on the right branch
+rm,Make sure you really want to remove these files!
+
+The header is optional, and each further comma in a line starts a new reminder.
+EOF
+    exit 0
+fi
+
+if [ "$1" = "--" ]; then
+    shift
+fi
+
+if [ -z "$1" ]; then
+    echo "Usage: ${0##*/} [-h | --help] [--] <command> [<args> ...]" >&2
     exit 1
 fi
 
-if [ $(sed -n "/^$1/p" $settings_file | wc -l) -eq 0 ]; then
-    echo "$0: '$cmd' not found."
-else
-    msg="$(sed -n "/^$1/p" $settings_file | cut -d ',' -f 2- | tr ',' '\n' | sed 's/^/ - /')"
-    echo "$0:"
-    echo "$msg"
-    read -p "Did you address these concerns? (y/n): " response
-    if [ "$response" != "y" ]; then
+if [ -f "$habit_file" ]; then
+    if [ ! -r "$habit_file" ]; then
+        echo "${0##*/}: cannot read $habit_file, not running '$1'." >&2
+        exit 1
+    fi
+    habit_msg="$(cmd="$1" LC_ALL=C awk -F, '$1 "" == ENVIRON["cmd"] {
+        sub(/^[^,]*,/, "")
+        gsub(/,/, "\n - ")
+        print " - " $0
+    }' < "$habit_file")"
+fi
+
+if [ -n "$habit_msg" ]; then
+    echo "${0##*/}:" >&2
+    echo "$habit_msg" >&2
+    if ! (: < /dev/tty) 2> /dev/null; then
+        echo "${0##*/}: no terminal to ask for confirmation, not running '$1'." >&2
+        exit 1
+    fi
+    read -r -p "Did you address these concerns? (y/n): " habit_response < /dev/tty
+    if [ "$habit_response" != "y" ]; then
         exit 1
     fi
 fi
 
-eval $cmd
+"$@"
