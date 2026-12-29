@@ -83,6 +83,18 @@ check "an unlisted path runs silently" "[cmd]" "$ran$out$err"
 config "$tmp/bin/cmd,Check path"
 run y "$tmp/bin/cmd"
 check "a listed path matches" " - Check path" "$messages"
+config "$(printf ' \tcmd\t ,Check spaces, kept ')" "c md,No"
+run y cmd
+check "spaces around the name are ignored" " - Check spaces
+ -  kept " "$messages"
+config "1.0,No"
+run y 1
+check "names are not compared as numbers" "" "$messages"
+config "$(printf 'cmd,One,Two\r')" "$(printf 'cmd\r')"
+run y cmd
+check "Windows line endings are ignored" " - One
+ - Two
+ - cmd" "$messages"
 
 # Output
 config "COMMAND,MESSAGE" "cmd,One,Two" "other,No" "cmd,\"Three\""

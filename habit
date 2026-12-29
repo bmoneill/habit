@@ -35,7 +35,12 @@ if [ -f "$habit_file" ]; then
         echo "${0##*/}: cannot read $habit_file, not running '$1'." >&2
         exit 1
     fi
-    habit_msg="$(cmd="$1" LC_ALL=C awk -F, '$1 "" == ENVIRON["cmd"] {
+    habit_msg="$(cmd="$1" LC_ALL=C awk -F, '{
+        sub(/\r$/, "")
+        name = $1
+        gsub(/^[ \t]+|[ \t]+$/, "", name)
+    }
+    name "" == ENVIRON["cmd"] {
         sub(/^[^,]*,/, "")
         gsub(/,/, "\n - ")
         print " - " $0
