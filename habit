@@ -40,7 +40,10 @@ if [ -f "$habit_file" ]; then
         echo "${0##*/}: cannot read $habit_file, not running '$1'." >&2
         exit 1
     fi
-    habit_msg="$(cmd="$1" LC_ALL=C awk -F, '{
+    habit_msg="$(cmd="$1" LC_ALL=C awk -F, 'NR == 1 {
+        sub(/^\357\273\277/, "")
+    }
+    {
         sub(/\r$/, "")
         name = $1
         gsub(/^[ \t]+|[ \t]+$/, "", name)

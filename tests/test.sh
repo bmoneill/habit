@@ -95,6 +95,9 @@ run y cmd
 check "Windows line endings are ignored" " - One
  - Two
  - cmd" "$messages"
+config "$(printf '\357\273\277cmd,Check')"
+run y cmd
+check "a byte order mark is ignored" " - Check" "$messages"
 
 # Output
 config "COMMAND,MESSAGE" "cmd,One,Two" "other,No" "cmd,\"Three\""
