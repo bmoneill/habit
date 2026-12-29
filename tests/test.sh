@@ -16,7 +16,7 @@ cat > "$tmp/bin/cmd" <<'END'
 printf '[%s]' "${0##*/}" "$@" > "$RAN"
 exit "${CODE:-0}"
 END
-for name in cm cmdx c.d CMD unlisted; do
+for name in cm cmdx c.d CMD 1 unlisted; do
     cp "$tmp/bin/cmd" "$tmp/bin/$name" 2> /dev/null
 done
 chmod 755 "$tmp/bin/"*
@@ -30,9 +30,10 @@ config() {
 run() {
     local answer="$1"
     shift
-    rm -f "$tmp/ran"
-    python3 "$tests/terminal.py" "$answer" env HOME="$tmp/home" \
-        XDG_CONFIG_HOME="$xdg" PATH="$tmp/bin:$PATH" RAN="$tmp/ran" \
+    rm -f "$tmp/ran" "$tmp/screen"
+    SCREEN="$tmp/screen" python3 "$tests/terminal.py" "$answer" \
+        env HOME="$tmp/home" XDG_CONFIG_HOME="$xdg" PATH="$tmp/bin:$PATH" \
+        RAN="$tmp/ran" \
         "$tmp/bin/habit" "$@" > "$tmp/out" 2> "$tmp/err"
     status=$?
     if [ "$status" -eq 124 ]; then
@@ -41,7 +42,8 @@ run() {
     out="$(cat "$tmp/out")"
     err="$(cat "$tmp/err")"
     ran="$(cat "$tmp/ran" 2> /dev/null)"
-    messages="$(cat "$tmp/out" "$tmp/err" | grep '^ - ')"
+    screen="$(cat "$tmp/screen" 2> /dev/null)"
+    messages="$(cat "$tmp/screen" "$tmp/out" "$tmp/err" 2> /dev/null | grep '^ - ')"
 }
 
 # check NAME EXPECTED ACTUAL
@@ -81,16 +83,51 @@ check "an unlisted path runs silently" "[cmd]" "$ran$out$err"
 config "$tmp/bin/cmd,Check path"
 run y "$tmp/bin/cmd"
 check "a listed path matches" " - Check path" "$messages"
+config "$(printf ' \tcmd\t ,Check spaces, kept ')" "c md,No"
+run y cmd
+check "spaces around the name are ignored" " - Check spaces
+ -  kept " "$messages"
+config "1.0,No"
+run y 1
+check "names are not compared as numbers" "" "$messages"
+config "$(printf 'cmd,One,Two\r')" "$(printf 'cmd\r')"
+run y cmd
+check "Windows line endings are ignored" " - One
+ - Two
+ - cmd" "$messages"
+config "$(printf '\357\273\277cmd,Check')"
+run y cmd
+check "a byte order mark is ignored" " - Check" "$messages"
 
 # Output
 config "COMMAND,MESSAGE" "cmd,One,Two" "other,No" "cmd,\"Three\""
 run y cmd
-check "messages and prompt go to stderr" "habit:
+check "messages and prompt go to the terminal" "habit:
  - One
  - Two
  - \"Three\"
-Did you address these concerns? (y/n): " "$err"
-check "stdout is left to the command" "" "$out"
+Did you address these concerns? (y/n): " "$screen"
+check "stdout and stderr are left to the command" "" "$out$err"
+config "cmd,Check"
+run y sh -c 'habit cmd 2> /dev/null'
+check "messages and prompt do not need stderr" "[cmd] habit:
+ - Check
+Did you address these concerns? (y/n): " "$ran $screen"
+
+# Missing commands
+config "missing,Check" "if,Check"
+for name in missing if; do
+    run y "$name"
+    check "missing command '$name' is reported without a prompt" \
+        "127 habit: '$name' not found." "$status $out$err$screen"
+done
+run y eval "exit 3"
+check "builtins are found" "3 " "$status $err"
+touch "$tmp/bin/plain"
+for name in plain "$tmp/bin/plain"; do
+    run y "$name"
+    check "a file that is not executable returns 126" "126" "$status"
+done
 
 # Config file
 run y unlisted
@@ -124,6 +161,7 @@ INPUT="data" run y cat
 check "stdin is left to the command" "data" "$out"
 TERMINAL=no run y cmd
 check "no terminal stops the command" "1 " "$status $ran"
+check "no terminal hides the messages" "" "$messages"
 check "no terminal is reported" "yes" \
     "$(grep -q "^habit:.*no terminal" "$tmp/err" && echo yes)"
 TERMINAL=no run y unlisted
