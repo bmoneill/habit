@@ -3,8 +3,29 @@
 settings_file="${XDG_CONFIG_HOME:-$HOME/.config}/habits.csv"
 msg=""
 
+if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    cat << EOF
+Usage: ${0##*/} [-h | --help] [--] <command> [<args> ...]
+
+Show the reminders for a command and ask for confirmation before running it.
+
+Reminders are read from $settings_file:
+
+COMMAND,MESSAGE
+git,Make sure you are on the right branch
+rm,Make sure you really want to remove these files!
+
+The header is optional, and each further comma in a line starts a new reminder.
+EOF
+    exit 0
+fi
+
+if [ "$1" = "--" ]; then
+    shift
+fi
+
 if [ -z "$1" ]; then
-    echo "Usage: ${0##*/} <command> [<args> ...]" >&2
+    echo "Usage: ${0##*/} [-h | --help] [--] <command> [<args> ...]" >&2
     exit 1
 fi
 
