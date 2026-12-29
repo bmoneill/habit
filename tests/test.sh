@@ -30,9 +30,10 @@ config() {
 run() {
     local answer="$1"
     shift
-    rm -f "$tmp/ran"
-    python3 "$tests/terminal.py" "$answer" env HOME="$tmp/home" \
-        XDG_CONFIG_HOME="$xdg" PATH="$tmp/bin:$PATH" RAN="$tmp/ran" \
+    rm -f "$tmp/ran" "$tmp/screen"
+    SCREEN="$tmp/screen" python3 "$tests/terminal.py" "$answer" \
+        env HOME="$tmp/home" XDG_CONFIG_HOME="$xdg" PATH="$tmp/bin:$PATH" \
+        RAN="$tmp/ran" \
         "$tmp/bin/habit" "$@" > "$tmp/out" 2> "$tmp/err"
     status=$?
     if [ "$status" -eq 124 ]; then
@@ -41,7 +42,8 @@ run() {
     out="$(cat "$tmp/out")"
     err="$(cat "$tmp/err")"
     ran="$(cat "$tmp/ran" 2> /dev/null)"
-    messages="$(cat "$tmp/out" "$tmp/err" | grep '^ - ')"
+    screen="$(cat "$tmp/screen" 2> /dev/null)"
+    messages="$(cat "$tmp/screen" "$tmp/out" "$tmp/err" 2> /dev/null | grep '^ - ')"
 }
 
 # check NAME EXPECTED ACTUAL
@@ -85,12 +87,17 @@ check "a listed path matches" " - Check path" "$messages"
 # Output
 config "COMMAND,MESSAGE" "cmd,One,Two" "other,No" "cmd,\"Three\""
 run y cmd
-check "messages and prompt go to stderr" "habit:
+check "messages and prompt go to the terminal" "habit:
  - One
  - Two
  - \"Three\"
-Did you address these concerns? (y/n): " "$err"
-check "stdout is left to the command" "" "$out"
+Did you address these concerns? (y/n): " "$screen"
+check "stdout and stderr are left to the command" "" "$out$err"
+config "cmd,Check"
+run y sh -c 'habit cmd 2> /dev/null'
+check "messages and prompt do not need stderr" "[cmd] habit:
+ - Check
+Did you address these concerns? (y/n): " "$ran $screen"
 
 # Config file
 run y unlisted
@@ -124,6 +131,7 @@ INPUT="data" run y cat
 check "stdin is left to the command" "data" "$out"
 TERMINAL=no run y cmd
 check "no terminal stops the command" "1 " "$status $ran"
+check "no terminal hides the messages" "" "$messages"
 check "no terminal is reported" "yes" \
     "$(grep -q "^habit:.*no terminal" "$tmp/err" && echo yes)"
 TERMINAL=no run y unlisted

@@ -43,13 +43,13 @@ if [ -f "$habit_file" ]; then
 fi
 
 if [ -n "$habit_msg" ]; then
-    echo "${0##*/}:" >&2
-    echo "$habit_msg" >&2
-    if ! (: < /dev/tty) 2> /dev/null; then
+    if ! (: < /dev/tty > /dev/tty) 2> /dev/null; then
         echo "${0##*/}: no terminal to ask for confirmation, not running '$1'." >&2
         exit 1
     fi
-    read -r -p "Did you address these concerns? (y/n): " habit_response < /dev/tty
+    echo "${0##*/}:" > /dev/tty
+    echo "$habit_msg" > /dev/tty
+    read -r -p "Did you address these concerns? (y/n): " habit_response < /dev/tty 2> /dev/tty
     if [ "$habit_response" != "y" ]; then
         exit 1
     fi
