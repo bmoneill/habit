@@ -111,6 +111,21 @@ check "messages and prompt do not need stderr" "[cmd] habit:
  - Check
 Did you address these concerns? (y/n): " "$ran $screen"
 
+# Missing commands
+config "missing,Check" "if,Check"
+for name in missing if; do
+    run y "$name"
+    check "missing command '$name' is reported without a prompt" \
+        "127 habit: '$name' not found." "$status $out$err$screen"
+done
+run y eval "exit 3"
+check "builtins are found" "3 " "$status $err"
+touch "$tmp/bin/plain"
+for name in plain "$tmp/bin/plain"; do
+    run y "$name"
+    check "a file that is not executable returns 126" "126" "$status"
+done
+
 # Config file
 run y unlisted
 check "an unlisted command runs silently" "[unlisted]" "$ran$out$err"
