@@ -2,6 +2,8 @@ PREFIX ?= /usr/local
 
 TARG=habit
 
+all:
+
 install:
 	mkdir -p $(DESTDIR)$(PREFIX)/bin
 	cp -f $(TARG) $(DESTDIR)$(PREFIX)/bin/$(TARG)
@@ -17,4 +19,4 @@ uninstall:
 test:
 	./tests/test.sh
 
-.PHONY: install uninstall test
+.PHONY: all install uninstall test
