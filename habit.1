@@ -1,0 +1,93 @@
+.TH HABIT 1 2026-12-29 habit
+.SH NAME
+habit \- break bad habits in the terminal
+.SH SYNOPSIS
+.B habit
+.RB [ \-\- ]
+.I command
+.RI [ argument " ...]"
+.br
+.B habit
+.BR \-h " | " \-\-help
+.SH DESCRIPTION
+.B habit
+prints your reminders for
+.I command
+and asks if you have addressed them before running it.
+Answer
+.B y
+to run the command.
+Any other answer stops it.
+.PP
+The answer is read from the terminal, so the standard input of
+.I command
+is left alone.
+If there is no terminal to ask on, the command is not run.
+.PP
+A command with no reminders runs right away, and so does every command if the
+configuration file does not exist.
+.PP
+Reminders and errors are printed to standard error.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Print help and exit.
+Only recognized as the first argument.
+.TP
+.B \-\-
+Treat the next argument as the command, even if it looks like an option.
+.SH CONFIGURATION
+Each line of the configuration file holds a command name, a comma and a message.
+A command can have more than one line.
+Each further comma starts a new message.
+Quotes have no special meaning, so a message cannot contain a comma.
+A header line is optional.
+.PP
+The name must be exactly what you type after
+.BR habit ,
+including case.
+For example,
+.B git
+does not match
+.B gitk
+or
+.BR /usr/bin/git .
+.SH FILES
+.TP
+.I ~/.config/habits.csv
+The configuration file.
+If
+.B XDG_CONFIG_HOME
+is set,
+.I $XDG_CONFIG_HOME/habits.csv
+is used instead.
+.SH EXIT STATUS
+The exit status of
+.IR command ,
+or 1 if no command was given, the answer was not
+.B y
+or there was no terminal to ask on.
+.SH EXAMPLES
+With this in the configuration file:
+.PP
+.nf
+git,Make sure you are on the right branch
+git,Make sure your code works
+.fi
+.PP
+.B habit git commit
+prints:
+.PP
+.nf
+habit:
+ \- Make sure you are on the right branch
+ \- Make sure your code works
+Did you address these concerns? (y/n):
+.fi
+.PP
+To be asked every time, add an alias to your
+.IR .bashrc :
+.PP
+.nf
+alias git="habit git"
+.fi
