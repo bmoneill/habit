@@ -1,8 +1,8 @@
 # habit: Break bad habits in the terminal
 
 This is a script to help you break bad habits when using the terminal. Upon
-running a command with `habit`, you will be prompted to see if you have addressed
-all possible concerns/prerequisites before the command is executed.
+running a command with `habit`, you will be prompted to see if you have
+addressed all possible concerns/prerequisites before the command is executed.
 
 ## Installing
 
@@ -50,9 +50,12 @@ Did you address these concerns? (y/n):
 Answer `y` to run the command. Any other answer cancels it. Commands that are
 not in the file run without a prompt.
 
-Habit reads your answer from the terminal, so you can still pipe data into and
-out of the command. Without a terminal, a command that is in the file will not
-run. Run `habit --help` for a summary of the usage and file format.
+Habit asks and reads your answer on the terminal, so you can still pipe data
+into and out of the command. Without a terminal, a command that is in the file
+will not run. Run `habit --help` for a summary of the usage and file format.
+
+Do not alias shell builtins such as `cd`, `export` or `source`. Habit runs as a
+separate process, so they would have no effect on your shell.
 
 ## License
 

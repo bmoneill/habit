@@ -17,17 +17,27 @@ Answer
 to run the command.
 Any other answer stops it.
 .PP
-The answer is read from the terminal, so the standard input of
+The reminders are written to the terminal and the answer is read from it, so the
+standard input and output of
 .I command
-is left alone.
-If there is no terminal to ask on, the reminders are still printed but the
-command is not run.
+are left alone.
+If there is no terminal to ask on, only an error is printed and the command is
+not run.
 .PP
 A command with no reminders runs right away, and so does every command if the
 configuration file does not exist.
 If the file exists but cannot be read, no command is run.
 .PP
-Reminders and errors are printed to standard error.
+Errors are printed to standard error.
+.PP
+Shell builtins that change the current shell, such as
+.BR cd ,
+.B export
+and
+.BR source ,
+have no effect because
+.B habit
+runs as a separate process, so do not alias them.
 .SH OPTIONS
 .TP
 .BR \-h ", " \-\-help
@@ -40,6 +50,7 @@ Treat the next argument as the command, even if it looks like an option.
 Each line of the configuration file holds a command name, a comma and a message.
 A command can have more than one line.
 Each further comma starts a new message.
+A line with no comma shows the command name as its message.
 Quotes have no special meaning, so a message cannot contain a comma.
 A header line is optional.
 .PP
@@ -52,6 +63,12 @@ does not match
 .B gitk
 or
 .BR /usr/bin/git .
+Spaces around the name in the file are ignored.
+.PP
+The default macOS filesystem ignores case, so there
+.B habit GIT
+runs git without showing the reminders for
+.BR git .
 .SH FILES
 .TP
 .I ~/.config/habits.csv
@@ -64,8 +81,8 @@ is used instead.
 .SH EXIT STATUS
 The exit status of
 .IR command ,
-or 1 if no command was given, the configuration file could not be read, the
-answer was not
+127 if it was not found, or 1 if no command was given, the configuration file
+could not be read, the answer was not
 .B y
 or there was no terminal to ask on.
 .SH EXAMPLES
