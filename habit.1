@@ -3,12 +3,10 @@
 habit \- break bad habits in the terminal
 .SH SYNOPSIS
 .B habit
+.RB [ \-h " | " \-\-help ]
 .RB [ \-\- ]
 .I command
-.RI [ argument " ...]"
-.br
-.B habit
-.BR \-h " | " \-\-help
+.RI [ args " ...]"
 .SH DESCRIPTION
 .B habit
 prints your reminders for
@@ -22,7 +20,8 @@ Any other answer stops it.
 The answer is read from the terminal, so the standard input of
 .I command
 is left alone.
-If there is no terminal to ask on, the command is not run.
+If there is no terminal to ask on, the reminders are still printed but the
+command is not run.
 .PP
 A command with no reminders runs right away, and so does every command if the
 configuration file does not exist.
