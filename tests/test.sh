@@ -121,7 +121,17 @@ check "no terminal is reported" "yes" \
 TERMINAL=no run y unlisted
 check "an unlisted command needs no terminal" "0 [unlisted]" "$status $ran"
 
+# Environment
+config "printenv,Check"
+export msg=kept response=kept settings_file=kept
+for name in msg response settings_file; do
+    run y printenv "$name"
+    check "exported $name reaches the command" "kept" "$(tail -n 1 "$tmp/out")"
+done
+unset msg response settings_file
+
 # Exit status
+config "cmd,Check"
 CODE=7 run y cmd
 check "a listed command's status is returned" "7 [cmd]" "$status $ran"
 CODE=7 run y unlisted
