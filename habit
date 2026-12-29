@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 
-cmd="$@"
 settings_file="$HOME/.config/habits.csv"
 
-if [ -z "$cmd" ]; then
+if [ -z "$1" ]; then
     echo "Usage: $0 [<command> ...]"
     exit 1
 fi
 
 if [ $(sed -n "/^$1/p" $settings_file | wc -l) -eq 0 ]; then
-    echo "$0: '$cmd' not found."
+    echo "$0: '$1' not found."
 else
     msg="$(sed -n "/^$1/p" $settings_file | cut -d ',' -f 2- | tr ',' '\n' | sed 's/^/ - /')"
     echo "$0:"
@@ -20,4 +19,4 @@ else
     fi
 fi
 
-eval $cmd
+"$@"
