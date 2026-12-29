@@ -95,6 +95,14 @@ check "stdout is left to the command" "" "$out"
 # Config file
 run y unlisted
 check "an unlisted command runs silently" "[unlisted]" "$ran$out$err"
+chmod 000 "$tmp/home/.config/habits.csv"
+run y cmd
+check "an unreadable config file stops the command" "1 " "$status $ran"
+check "an unreadable config file is reported" "yes" \
+    "$(grep -q "^habit: cannot read" "$tmp/err" && echo yes)"
+run y unlisted
+check "an unreadable config file stops unlisted commands" "1 " "$status $ran"
+chmod 644 "$tmp/home/.config/habits.csv"
 rm "$tmp/home/.config/habits.csv"
 run y cmd
 check "a missing config file is silent" "[cmd]" "$ran$out$err"
