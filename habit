@@ -19,7 +19,11 @@ fi
 if [ -n "$msg" ]; then
     echo "${0##*/}:" >&2
     echo "$msg" >&2
-    read -p "Did you address these concerns? (y/n): " response
+    if ! (: < /dev/tty) 2> /dev/null; then
+        echo "${0##*/}: no terminal to ask for confirmation, not running '$1'." >&2
+        exit 1
+    fi
+    read -r -p "Did you address these concerns? (y/n): " response < /dev/tty
     if [ "$response" != "y" ]; then
         exit 1
     fi
