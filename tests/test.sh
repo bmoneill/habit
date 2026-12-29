@@ -16,7 +16,7 @@ cat > "$tmp/bin/cmd" <<'END'
 printf '[%s]' "${0##*/}" "$@" > "$RAN"
 exit "${CODE:-0}"
 END
-for name in cm cmdx c.d CMD unlisted; do
+for name in cm cmdx c.d CMD 1 unlisted; do
     cp "$tmp/bin/cmd" "$tmp/bin/$name" 2> /dev/null
 done
 chmod 755 "$tmp/bin/"*
