@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
-settings_file="${XDG_CONFIG_HOME:-$HOME/.config}/habits.csv"
-msg=""
+habit_file="${XDG_CONFIG_HOME:-$HOME/.config}/habits.csv"
+habit_msg=""
+habit_response=""
 
 if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
     cat << EOF
@@ -9,7 +10,7 @@ Usage: ${0##*/} [-h | --help] [--] <command> [<args> ...]
 
 Show the reminders for a command and ask for confirmation before running it.
 
-Reminders are read from $settings_file:
+Reminders are read from $habit_file:
 
 COMMAND,MESSAGE
 git,Make sure you are on the right branch
@@ -29,23 +30,23 @@ if [ -z "$1" ]; then
     exit 1
 fi
 
-if [ -f "$settings_file" ]; then
-    msg="$(cmd="$1" LC_ALL=C awk -F, '$1 "" == ENVIRON["cmd"] {
+if [ -f "$habit_file" ]; then
+    habit_msg="$(cmd="$1" LC_ALL=C awk -F, '$1 "" == ENVIRON["cmd"] {
         sub(/^[^,]*,/, "")
         gsub(/,/, "\n - ")
         print " - " $0
-    }' < "$settings_file")"
+    }' < "$habit_file")"
 fi
 
-if [ -n "$msg" ]; then
+if [ -n "$habit_msg" ]; then
     echo "${0##*/}:" >&2
-    echo "$msg" >&2
+    echo "$habit_msg" >&2
     if ! (: < /dev/tty) 2> /dev/null; then
         echo "${0##*/}: no terminal to ask for confirmation, not running '$1'." >&2
         exit 1
     fi
-    read -r -p "Did you address these concerns? (y/n): " response < /dev/tty
-    if [ "$response" != "y" ]; then
+    read -r -p "Did you address these concerns? (y/n): " habit_response < /dev/tty
+    if [ "$habit_response" != "y" ]; then
         exit 1
     fi
 fi
